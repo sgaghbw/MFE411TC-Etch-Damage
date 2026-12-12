@@ -1,0 +1,5 @@
+﻿variant,random_pooled,within_tool,gap_r2
+full,0.3075,0.3963,-0.0888
+no_collinear_filter,0.314,0.4055,-0.0915
+no_gas_features,0.3212,0.4003,-0.0791
+with_equipment_ids,0.4277,0.3963,0.0314

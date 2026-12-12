@@ -1,0 +1,9 @@
+﻿variant,protocol,n_features,rmse,r2,spearman
+full,random_pooled,77,121.591,0.3075,0.524
+full,within_tool,77,113.531,0.3963,0.5951
+with_equipment_ids,random_pooled,79,110.533,0.4277,0.605
+with_equipment_ids,within_tool,79,113.531,0.3963,0.5951
+no_gas_features,random_pooled,75,120.385,0.3212,0.5343
+no_gas_features,within_tool,75,113.155,0.4003,0.5988
+no_collinear_filter,random_pooled,89,121.023,0.314,0.5292
+no_collinear_filter,within_tool,89,112.661,0.4055,0.5993

@@ -1,0 +1,7 @@
+﻿added_block,n_features_total,oof_r2,delta_r2
+gas recipe (CF4 share),1,0.20541,0.20541
+gas residence time,2,0.212,0.0066
+APC valve position,15,0.24542,0.03342
+RF source / bias,40,0.28357,0.03815
+bottom temperature,62,0.27817,-0.00539
+backside flow / pressure,75,0.28161,0.00343

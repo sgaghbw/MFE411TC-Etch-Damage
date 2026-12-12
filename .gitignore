@@ -1,0 +1,25 @@
+# Virtual environment and Python caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Data governance -----------------------------------------------------------
+# The scenario pack is restricted to this assessment.  It must not be
+# redistributed, so no raw or derived equipment data is committed.
+# See data/README.md for the controlled access procedure.
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Run artefacts -------------------------------------------------------------
+outputs/logs/
+*.log
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

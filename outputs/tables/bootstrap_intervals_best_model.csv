@@ -1,0 +1,5 @@
+﻿model,metric,point,ci_low,ci_high
+gas_rule_ols,rmse,143.8479,138.883,148.9924
+gas_rule_ols,mae,112.9338,109.5194,116.3142
+gas_rule_ols,r2,0.0308,-0.0031,0.06
+gas_rule_ols,spearman,0.1757,0.1363,0.2144
