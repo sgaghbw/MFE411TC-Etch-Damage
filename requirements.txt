@@ -7,8 +7,15 @@ scikit-learn==1.9.1
 statsmodels==0.15.0
 matplotlib==3.11.2
 
+# SHAP is used by scripts/04_explain.py as the second attribution method.
+shap==0.51.0
+
 # Used only by scripts/06_build_report.py to assemble the IEEE-format report.
 python-docx==1.2.0
+
+# Used by scripts/07_build_slides.py and 08_build_slides_cn.py for figure sizing.
+pillow==13.0.0
+python-pptx==1.0.2
 
 # Transitive dependencies are pinned as well so that a fresh install on another
 # machine cannot resolve to a different numerical backend.

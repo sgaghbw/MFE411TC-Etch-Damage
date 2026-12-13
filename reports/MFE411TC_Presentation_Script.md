@@ -1,97 +1,118 @@
 # Presentation script — MFE411TC Coursework 1
 
-**Target length:** about 610 spoken words, 4 min 30 s to 4 min 50 s at a measured pace
-**Hard limit:** 5 minutes, 8 slides, file under 50 MB
+**Length:** about 540 spoken words. At roughly 115 words per minute that is
+4 min 40 s of speech, leaving room for pauses and for pointing at the charts.
+
+**How to use this:** short sentences, common words, one number per sentence.
+Do not add words while speaking. If you lose the thread, jump to the next line
+and carry on — nobody compares your wording with this page.
 
 Record with PowerPoint: *Slide Show → Record Slide Show*, then *File → Export → Create a Video*
-(Full HD, 30 fps, "Use Recorded Timings").
+(Full HD, 30 fps).
 
 ---
 
 ## Slide 1 — Title (0:00 – 0:15)
 
-Good morning. I am Bowen Huang, student 2685578.
+Hello, everyone. My name is Bowen Huang. My student number is 2685578.
 
-This project asks which of ninety process variables actually drive the inline defect count in a dry-etch step, and whether that answer transfers between machines.
+Today I answer one question. Which process settings make the defect count go up?
 
-## Slide 2 — The problem (0:15 – 1:00)
+## Slide 2 — The problem (0:15 – 0:55)
 
-The defect is E-SD-Damage, detected at SD-ICP. When it surges it masks other defect types, costing yield, and floods the review queue. A run is NG above four hundred.
+The defect is called E-SD-Damage. We find it at SD-ICP.
 
-The brief is explicit: the goal is attribution, not prediction accuracy. And the answer has to name an input a process engineer can actually change.
+When the number goes up, it hides other defects and costs us yield. It also slows the QC team down.
 
-## Slide 3 — The data (1:00 – 1:40)
+A run is NG when the count is over 400.
 
-The dataset is 2,358 runs and 93 columns, with no missing values. Three constraints shaped the analysis.
+I do not need a perfect prediction. I need to find which settings matter most.
 
-First, CF4 plus O2 equals four thousand in every run — a correlation of minus one. One degree of freedom, not two, so both flows became a single gas ratio.
+## Slide 3 — The data (0:55 – 1:30)
 
-Second, the tools differ: the NG rate spans 4.4 to 24 percent, wider than the variation we are trying to explain.
+The data has 2,358 runs and 93 columns. There are no missing values.
 
-Third, fourteen rows share a feature vector with different outcomes, which sets a hard noise floor.
+Three problems.
 
-## Slide 4 — Method (1:40 – 2:10)
+First, CF4 plus O2 is always 4,000. So I made one number: CF4 share.
 
-Because the tools differ, the validation protocol is the experiment, not a detail.
+Second, the six machines are very different. The NG rate goes from 4.4% to 24%.
 
-A random split asks whether the model fits this table. Leave-one-tool-out asks whether it transfers to an unseen machine. Within-tool asks whether it predicts the next run of the same tool, which is the realistic monitoring case.
+Third, 14 rows have the same input but a different result.
 
-Eight models were compared under each protocol, and importance was measured two independent ways.
+## Slide 4 — Method (1:30 – 2:00)
 
-## Slide 5 — Result one (2:10 – 2:55)
+Because the machines differ, how I test the model matters.
 
-Here is the headline. Under a random split the random forest reaches 0.345, which looks usable.
+I used four tests. Random split: can the model fit this table? Leave one tool out: can it work on a new machine? Within-tool: can it predict the next run of the same machine?
 
-Hold out one entire tool, and the best model falls to 0.024 — essentially nothing. Every flexible learner sits at or below zero.
+In each test, I compared eight models.
 
-And here is the proof: adding the machine identifier lifts the random split from 0.308 to 0.428, a thirty-nine percent gain, while the within-tool score does not move at all. The model was recognising the machine.
+## Slide 5 — Result one (2:00 – 2:45)
 
-Inside a tool, though, the data are genuinely informative: 32.9 percent of the remaining variance is explained out of fold.
+With a random split, the random forest gets an R-squared of 0.345.
 
-## Slide 6 — Result two (2:55 – 3:35)
+But when I leave one whole machine out, it drops to 0.024. That is almost nothing.
 
-On three tools, a higher CF4 share significantly reduces damage, consistent with the fluorine-rich chemistry in the scenario.
+I tested why. Adding the machine name lifts the random split to 0.428, but within-tool does not move. So the model was just memorising the machine.
 
-But on ANMOR900 the effect is *significantly positive*: plus 497, with an interval that excludes zero. On ANMORC00 it is not significant. On ANMORE00 the recipe never changes, so it cannot be identified.
+Inside one machine, the data is useful. We can explain 32.9%.
 
-The pooled coefficient of minus 922 describes none of these machines. A single global recipe is not defensible.
+## Slide 6 — Result two (2:45 – 3:25)
 
-## Slide 7 — Result three (3:35 – 4:15)
+Second result.
 
-Ranking the sensors: RF source and bias first at 25 percent, then bottom temperature, then residence time. The APC valve position — the preliminary suspect in the scenario pack — ranks sixth, at 7.9 percent.
+On three machines, more CF4 means fewer defects. This matches the chemistry story.
 
-The gas ratio ranks seventh, which is mediation, not contradiction: gas changes the plasma, which changes the readings, so the effect is recoverable downstream. Gas is the most *actionable* factor; RF and temperature are the most *observable*.
+But on ANMOR900, more CF4 means more defects. The effect is plus 497.
 
-## Slide 8 — Critical interpretation (4:15 – 4:50)
+On ANMORC00 there is no clear effect. On ANMORE00 the recipe never changes, so we cannot tell.
 
-What the evidence supports: inside a tool, a third of the run-to-run variation is explainable, and the CF4 share is the leading adjustable input.
+If I mix all machines, I get minus 922. But that number is wrong for every machine.
 
-What it does not support: a pooled model on a newly installed machine, where the score is effectively zero, or any causal claim, because the data are observational.
+## Slide 7 — Result three (3:25 – 4:00)
 
-The recommendation is two-stage. Short term, adjust the gas ratio on the tools that show the negative effect, one at a time. Medium term, run the model per tool as a monitoring instrument, flagging runs that are high relative to that tool's own baseline. A confirmatory experiment comes before any production change.
+Third result. I used three methods, and they do not agree.
 
-On responsible use: only aggregate results are reported, no restricted data left the workspace, and the model ranks runs for human review rather than disposing of them.
+SHAP puts backside flow first, at 18%. Permutation puts the RF source first, at 25%. Incremental R-squared puts the gas ratio first, at 20.5%.
 
-Thank you.
+Why do they differ? Because gas changes the plasma, and the plasma changes the sensors.
+
+But the APC valve is never first. Not in any of the three.
+
+Gas is what we can change. RF and temperature are what we can see.
+
+## Slide 8 — Conclusion (4:00 – 4:40)
+
+Inside one machine, we can explain about one third of the change. And the CF4 share is the best setting to adjust.
+
+What we cannot say: we cannot use this model on a new machine. And we cannot say it is cause and effect, because we only watched the process.
+
+My advice is two steps. First, change the gas ratio on the three negative machines, one at a time. Second, use the model per machine as a monitor.
+
+Before any change, we need a small test.
+
+All results are averages, and the data stayed in the lab. Thank you.
 
 ---
 
 ## Timing checkpoints
 
-| After slide | Should be at | If you are late, cut this |
+| After slide | Should be at | If you are late, skip |
 |---|---|---|
 | 1 | 0:15 | the greeting |
-| 2 | 1:00 | the NG-threshold sentence |
-| 3 | 1:40 | the noise-floor remark |
-| 4 | 2:10 | the model list |
-| 5 | 2:55 | the ablation numbers |
-| 6 | 3:35 | the ANMORC00 clause |
-| 7 | 4:15 | the mediation explanation |
-| 8 | 4:50 | never cut slide 8; it carries 10 marks |
+| 2 | 0:55 | "It also slows the QC team down." |
+| 3 | 1:30 | "Third, 14 rows..." |
+| 4 | 2:00 | "In each test, I compared eight models." |
+| 5 | 2:45 | the sentence about adding the machine name |
+| 6 | 3:25 | the ANMORC00 sentence |
+| 7 | 4:00 | "Then bottom temperature, at 19.9%." |
+| 8 | 4:40 | never cut slide 8 |
 
-## Delivery notes
+## Speaking notes
 
-- Say "tool" after slide 1, not "machine": it matches the data and the report.
-- Pause after "0.024". It is the most surprising number in the talk.
-- On slide 6, point at the red row before saying "significantly positive".
-- Never read a table aloud; state the one number that matters and move on.
+- Say **tool**, not "machine", after slide 1. Both are correct, but the charts say tool.
+- Pause after **0.024**. It is the most surprising number in the talk.
+- On slide 6, point at the red row before you say "plus 497".
+- Never read a table. Say one number, then move on.
+- If you forget a word, use a simpler one. Meaning matters more than vocabulary.

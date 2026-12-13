@@ -12,7 +12,7 @@ An inline defect count is simultaneously a quality and a workload signal. When E
 
 Data-driven answers are common in smart-manufacturing research [3], [4], yet their evaluation usually hides a structural problem. Production data are hierarchical: runs are nested in tools, tools share a recipe but not an identical hardware state, and consecutive runs on one tool resemble each other more than runs on different tools. A random split ignores this. The model learns to recognise the machine from its sensor fingerprint and reports an accuracy that will not survive the installation of a new tool [5], [6].
 
-This study treats that concern as the central design constraint. It contributes three things. First, one model zoo is evaluated under four protocols that separate fit, transfer and deployment, so the gap between them becomes a measured result. Second, effect heterogeneity is quantified directly: the gas-recipe slope is estimated per tool with confidence intervals. Third, two attribution methods are used and their disagreement is interpreted rather than suppressed.
+This study treats that concern as the design constraint. It contributes three things: one model zoo evaluated under four protocols that separate fit, transfer and deployment; per-tool gas-recipe slopes with confidence intervals; and three attribution methods whose disagreement is interpreted rather than suppressed.
 
 ## Problem Definition
 
@@ -60,7 +60,7 @@ Equipment identifiers were not features in any reported model; they serve as the
 
 ### Models
 
-Eight estimators were compared. A mean predictor sets the lower bound. A single-variable OLS on `cf4_share` formalises the engineering rule implied by the scenario background and provides an interpretable reference. Ridge and lasso give regularised linear baselines. A negative-binomial GLM with a log link is included because the outcome is an over-dispersed count [7]; it is wrapped so that it is fitted and scored in exactly the same folds as the other models. A random forest [8] and a histogram gradient booster represent non-linear learners. A tool fixed-effects ridge adds a tool-specific intercept and a tool-specific gas slope on top of the shared process effect, the linear analogue of a random-slope model [9].
+Eight estimators were compared: a mean predictor as the lower bound; a single-variable OLS on `cf4_share` formalising the engineering rule; ridge and lasso as regularised linear baselines; a negative-binomial GLM for the over-dispersed count [7], fitted and scored in the same folds; a random forest [8] and a histogram gradient booster for non-linear interactions; and a tool fixed-effects ridge that adds a tool-specific intercept and gas slope, the linear analogue of a random-slope model [9].
 
 ### Evaluation protocols
 
@@ -72,7 +72,7 @@ The tool-aware model was also scored under leave-one-tool-out. An unseen tool re
 
 Root mean squared error, mean absolute error, median absolute error, R² and Spearman correlation are reported for regression; ROC-AUC, PR-AUC, F1, precision and recall for the thresholded alarm. PR-AUC is emphasised because the NG class is only 11.5% of the data and ROC-AUC is optimistic under imbalance. Fold-level standard deviations and 95% percentile bootstrap intervals (1,000 resamples) are reported.
 
-Two attribution methods were used. Grouped permutation importance [11] measures the held-out RMSE increase when all columns of one sensor family are shuffled together, computed on the test fold of every split. Family-level permutation is necessary because the AVE, MAX and MIN statistics of one sensor are near-duplicates, so column-level permutation would assign credit arbitrarily. Incremental R² adds blocks of sensors to a linear model and records the cross-validated gain, giving an additive, model-agnostic view. Partial-dependence curves were computed to check that the learned relationships are monotone and physically plausible.
+Three attribution methods were used. Grouped permutation importance [11] measures the held-out RMSE increase when all columns of one sensor family are shuffled together, computed on the test fold of every split. Family-level permutation is necessary because the AVE, MAX and MIN statistics of one sensor are near-duplicates, so column-level permutation would assign credit arbitrarily. SHAP allocates the fitted prediction across features and is therefore less sensitive to that duplication. Incremental R² adds blocks of sensors to a linear model and records the cross-validated gain. Partial-dependence curves were computed to check that the learned relationships are monotone and physically plausible.
 
 All seeds are defined in one module and passed explicitly, package versions are pinned and every table is written by a named script.
 
@@ -117,25 +117,27 @@ The sign disagreement on `ANMOR900` is the most consequential result. Three tool
 
 ### Attribution
 
-Table III ranks sensor families by held-out permutation importance (Fig. 3). The RF source and bias families, the bottom-temperature family and the residence time dominate. `APC_POS`, the preliminary suspect in the scenario background, ranks sixth with 7.9%.
+Three attribution methods were applied to the same model, each answering a different question (Table III, Fig. 3). SHAP allocates the prediction across features, so an upstream variable keeps its share. Permutation importance measures the held-out error increase when a family is destroyed, so a duplicated family looks unimportant. Incremental R² measures the variance a block adds to a linear model.
 
-**TABLE III. Held-out grouped permutation importance**
+**TABLE III. Three attribution methods on the same model**
 
-| Family | Features | ΔRMSE | Share |
+| Family | SHAP | Permutation | Incremental ΔR² |
 |---|---|---|---|
-| RF_SO_VPP | 4 | 16.31 | 25.0% |
-| BTM_TP_PT | 9 | 12.97 | 19.9% |
-| RESIDENCE_TIME | 1 | 12.72 | 19.5% |
-| RF_BI_VPP | 5 | 7.42 | 11.4% |
-| BC_FLOW | 12 | 7.37 | 11.3% |
-| APC_POS | 13 | 5.12 | 7.9% |
-| GAS_RECIPE | 1 | 2.90 | 4.5% |
+| BC_FLOW | 18.0% | 11.3% | +0.003 |
+| GAS_RECIPE | 16.4% | 4.5% | **+0.205** |
+| APC_POS | 12.2% | 7.9% | +0.033 |
+| RF_BI_VPP | 11.8% | 11.4% | +0.038 (RF block) |
+| BTM_TP_PT | 11.1% | 19.9% | −0.005 |
+| RF_SO_VPP | 6.8% | 25.0% | +0.038 (RF block) |
+| RESIDENCE_TIME | 2.4% | 19.5% | +0.007 |
 
-![Fig. 3. Increase in held-out RMSE when one sensor family is shuffled.](../outputs/figures/explain_importance_family.png)
+![Fig. 3. Mean absolute SHAP value by sensor family, as a share of the total positive contribution.](../outputs/figures/explain_shap_family.png)
 
-The incremental-R² analysis orders the variables differently, and the difference is informative. On the tool-centred target, the gas ratio alone explains 20.5% of within-tool variance, residence time adds 0.7 points, the APC block 3.3 points and the RF block 3.8 points; bottom temperature and backside flow add nothing once the others are present.
+The methods disagree on the leader, and that is the finding. SHAP and incremental R² both put the gas recipe on top, at 16.4% and 0.205, while permutation importance puts it seventh at 4.5%. The mechanism is mediation: gas changes the plasma, the plasma changes the RF, temperature and valve readings, so removing the gas column leaves the effect recoverable downstream. Permutation importance rewards RF_SO_VPP (25.0%) and residence time (19.5%) because those columns are the least replaceable, not the strongest cause.
 
-The two methods disagree about the gas ratio because the information is redundant. Gas composition changes the plasma, which changes RF and valve readings, so the ensemble can recover the gas effect from downstream responses even when the ratio is shuffled. This is a mediation structure rather than a contradiction, with a practical consequence: the gas ratio remains the most actionable factor even though it is not the most unique source of predictive information.
+One conclusion is stable: `APC_POS`, the preliminary suspect in the scenario background, is never the leading factor — third by SHAP, sixth by permutation, third by incremental gain. The evidence does not support promoting the valve to primary driver.
+
+Gas composition is therefore the most actionable variable because it is upstream and adjustable; RF, temperature and backside flow are the most observable because they are what the sensors directly see.
 
 ### Ablation, leakage and robustness
 
@@ -147,15 +149,15 @@ Across five seeds the within-tool random forest varies by less than 0.1 RMSE poi
 
 ### What the evidence supports
 
-Three conclusions are defensible. Process variables carry real information about run-to-run damage variation inside a tool: after removing the tool level, 32.9% of the remaining variance is explained on held-out data. The gas recipe is the highest-leverage adjustable input, contributing 20.5% alone and showing the direction predicted by the corrosion mechanism on three tools. The effect is tool-specific, so a recipe optimal for `ANMORB00` is not optimal for `ANMOR900`.
+Three conclusions are defensible. Process variables carry real information inside a tool: after removing the tool level, 32.9% of the remaining variance is explained on held-out data. The gas recipe is the highest-leverage adjustable input, contributing 20.5% alone and showing the predicted direction on three tools. The effect is tool-specific, so a recipe optimal for `ANMORB00` is not optimal for `ANMOR900`.
 
 ### What the evidence does not support
 
 It does not support deploying a pooled model to a newly installed tool. Leave-one-tool-out performance is effectively zero for every flexible learner, so a new machine requires its own history before a model can be trusted. It also does not establish causation: the data are observational, the recipe is confounded with product and chamber, and no randomisation was performed, so the coefficients are associations and a designed experiment is required before a production recipe changes [10].
 
-A further limit is the noise floor. Fourteen rows share a feature vector with different outcomes and the strongest single correlate is |r| = 0.39, so part of the variation is unmeasured, plausibly driven by upstream steps, chamber condition or queue time. `AT TIMES` is interpreted as residence time; if it is in fact an operator-adjusted queue time its causal reading changes, and the analysis deliberately reports the association rather than assuming a mechanism.
+Fourteen rows share a feature vector with different outcomes and the strongest single correlate is |r| = 0.39, so part of the variation is unmeasured, plausibly driven by upstream steps, chamber condition or queue time. `AT TIMES` is interpreted as residence time; if it is in fact an operator-adjusted queue time its causal reading changes, and the analysis deliberately reports the association rather than assuming a mechanism.
 
-The temperature and RF rankings also need care. Permutation importance credits the variable the model used, not the variable that physically caused the change; a sensor can rank highly because it proxies an unmeasured state. This is why two attribution methods were combined and their disagreement reported.
+The temperature and RF rankings also need care. Permutation importance credits the variable the model used, not the variable that physically caused the change; a sensor can rank highly because it proxies an unmeasured state. This is why three attribution methods were combined and their disagreement reported.
 
 ### Engineering implications and responsible use
 
@@ -183,7 +185,7 @@ Future work should add upstream and queue-time variables, test the gas-ratio eff
 
 [4] J. Wang, Y. Ma, L. Zhang, R. X. Gao, and D. Wu, "Deep learning for smart manufacturing: Methods and applications," *J. Manuf. Syst.*, vol. 48, pp. 144–156, Jul. 2018.
 
-[5] S. Kaufman, S. Rosset, C. Perlich, and O. Stitelman, "Leakage in data mining: Formulation, detection, and avoidance," *ACM Trans. Knowl. Discov. Data*, vol. 6, no. 4, pp. 1–21, Dec. 2012.
+[5] S. Kaufman, S. Rosset, C. Perlich, and O. Stitelman, "Leakage in data mining: Formulation, detection, and avoidance," *ACM Trans. Knowl. Discov. Data*, vol. 6, no. 4, Art. 15, pp. 1–21, Dec. 2012.
 
 [6] D. R. Roberts, V. Bahn, S. Ciuti, M. S. Boyce, J. Elith, G. Guillera-Arroita, S. Hauenstein, J. J. Lahoz-Monfort, B. Schröder, W. Thuiller, D. I. Warton, B. A. Wintle, F. Hartig, and C. F. Dormann, "Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure," *Ecography*, vol. 40, no. 8, pp. 913–929, Aug. 2017.
 

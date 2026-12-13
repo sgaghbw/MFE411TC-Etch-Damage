@@ -465,29 +465,28 @@ def slide_heterogeneity(prs: Presentation) -> None:
 def slide_importance(prs: Presentation) -> None:
     slide = blank_slide(prs)
     add_band(slide)
-    add_title(slide, "Result 3: what actually ranks first is not the initial suspect")
+    add_title(slide, "Result 3: three methods, three different leaders")
 
-    add_picture_fit(slide, FIGURES / "explain_importance_family.png", 0.45, 1.5, 6.6, 4.9)
+    add_picture_fit(slide, FIGURES / "explain_shap_family.png", 0.45, 1.5, 6.2, 4.7)
 
     add_bullets(
         slide,
         [
-            ("RF source / bias  25.0%", 0),
-            ("Bottom temperature  19.9%", 0),
-            ("Gas residence time  19.5%", 0),
-            ("APC valve position  7.9% - sixth, not first", 0),
+            ("SHAP: backside flow 18.0%, gas recipe 16.4%, APC 12.2%", 0),
+            ("Permutation: RF source 25.0%, temperature 19.9%, time 19.5%", 0),
+            ("Incremental R\u00b2: gas recipe alone 20.5%", 0),
             ("", 0),
-            ("Incremental R\u00b2 tells the other half", 0),
-            ("the gas ratio alone explains 20.5% of within-tool variance", 1),
-            ("it ranks low on permutation only because its signal reaches the sensors", 1),
+            ("Why they differ: mediation", 0),
+            ("gas changes the plasma, the plasma changes the sensors", 1),
             ("", 0),
-            ("So: gas ratio = most actionable. RF and temperature = most observable.", 0),
+            ("But the APC valve is never first: 3rd, 6th, 3rd", 0),
+            ("Gas is actionable. RF and temperature are observable.", 0),
         ],
-        7.3,
-        1.6,
-        5.5,
+        7.0,
+        1.55,
+        5.7,
         4.9,
-        size=14,
+        size=13,
     )
     add_footer(slide, 7)
 

@@ -167,3 +167,84 @@ def partial_dependence_curve(
             }
         )
     return pd.DataFrame(rows)
+
+
+def shap_family_importance(
+    model,
+    features: pd.DataFrame,
+    family_map: Dict[str, List[int]],
+    max_rows: int = 800,
+    seed: int = config.RANDOM_SEED,
+) -> pd.DataFrame:
+    """Mean absolute SHAP value per sensor family for a fitted tree model.
+
+    SHAP and permutation importance answer different questions and are reported
+    side by side on purpose:
+
+    * permutation importance asks how much the *prediction error* degrades when
+      a family is destroyed, so a family whose information is duplicated in
+      other columns looks unimportant;
+    * SHAP asks how the *fitted prediction* is allocated across features, so a
+      correlated upstream variable keeps a share of the credit even when its
+      effect also reaches the model through downstream sensors.
+
+    A subsample is explained to keep runtime bounded; the seed is fixed so the
+    subsample, and therefore the result, is reproducible.
+
+    Parameters
+    ----------
+    model:
+        A fitted tree ensemble. ``shap.TreeExplainer`` is used because it is
+        exact for tree models and does not need a background distribution.
+    """
+    import shap
+
+    rng = np.random.default_rng(seed)
+    n_rows = min(max_rows, len(features))
+    index = rng.choice(len(features), size=n_rows, replace=False)
+    sample = features.iloc[index]
+
+    explainer = shap.TreeExplainer(model)
+    values = explainer.shap_values(sample)
+    if isinstance(values, list):  # older API returns one array per output
+        values = values[0]
+    absolute = np.abs(np.asarray(values)).mean(axis=0)
+
+    rows: List[Dict[str, object]] = []
+    for family, positions in family_map.items():
+        columns = [features.columns[position] for position in positions]
+        rows.append(
+            {
+                "family": family,
+                "n_features": len(columns),
+                "mean_abs_shap": float(absolute[positions].sum()),
+            }
+        )
+
+    table = pd.DataFrame(rows).sort_values("mean_abs_shap", ascending=False).reset_index(drop=True)
+    total = table["mean_abs_shap"].sum()
+    table["relative_pct"] = (100 * table["mean_abs_shap"] / total if total > 0 else 0).round(2)
+    return table
+
+
+def compare_attributions(
+    shap_table: pd.DataFrame, permutation_table: pd.DataFrame
+) -> pd.DataFrame:
+    """Merge SHAP and permutation shares into one comparison table.
+
+    The two shares are expressed on the same scale (percentage of total positive
+    contribution) so the disagreement between methods is visible row by row
+    instead of being hidden in two separate tables.
+    """
+    left = shap_table[["family", "n_features", "relative_pct"]].rename(
+        columns={"relative_pct": "shap_pct"}
+    )
+    right = permutation_table[["family", "relative_pct"]].rename(
+        columns={"relative_pct": "permutation_pct"}
+    )
+    merged = left.merge(right, on="family", how="outer")
+    merged["n_features"] = merged["n_features"].fillna(0).astype(int)
+    merged["shap_pct"] = merged["shap_pct"].fillna(0.0)
+    merged["permutation_pct"] = merged["permutation_pct"].fillna(0.0)
+    merged["rank_gap"] = (merged["permutation_pct"].rank(ascending=False) - merged["shap_pct"].rank(ascending=False)).astype(int)
+    return merged.sort_values("shap_pct", ascending=False).reset_index(drop=True)

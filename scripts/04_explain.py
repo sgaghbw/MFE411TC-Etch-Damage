@@ -235,6 +235,30 @@ def main() -> None:
     logger.info("family permutation importance:\n%s", importance.to_string(index=False))
 
     # ------------------------------------------------------------------ #
+    # 4b. SHAP attribution, reported next to permutation importance
+    # ------------------------------------------------------------------ #
+    # SHAP explains how the fitted prediction is allocated across features,
+    # whereas permutation importance measures the loss when a family is
+    # destroyed.  Both are model-agnostic in spirit but they treat correlated
+    # features differently, which is exactly the disagreement this study wants
+    # to expose.
+    shap_model = HistGradientBoostingRegressor(
+        max_iter=500,
+        learning_rate=0.05,
+        min_samples_leaf=10,
+        l2_regularization=1.0,
+        random_state=config.RANDOM_SEED,
+    ).fit(features_matrix, target)
+
+    shap_table = explain.shap_family_importance(shap_model, features_matrix, family_map)
+    data_io.save_table(shap_table, "importance_shap_family")
+    logger.info("SHAP family importance:\n%s", shap_table.to_string(index=False))
+
+    attribution_comparison = explain.compare_attributions(shap_table, importance)
+    data_io.save_table(attribution_comparison, "importance_comparison")
+    logger.info("SHAP versus permutation:\n%s", attribution_comparison.to_string(index=False))
+
+    # ------------------------------------------------------------------ #
     # 5. Incremental variance explained, on the centred target
     # ------------------------------------------------------------------ #
     blocks = [
@@ -292,8 +316,19 @@ def main() -> None:
             "delta_rmse_mean",
             "family",
             "Held-out RMSE increase when a family is shuffled",
+            xlabel="RMSE increase (defect count)",
         ),
         "explain_importance_family",
+    )
+    plots.save_figure(
+        plots.plot_importance(
+            shap_table,
+            "relative_pct",
+            "family",
+            "Mean |SHAP| share by sensor family",
+            xlabel="Share of total attribution (%)",
+        ),
+        "explain_shap_family",
     )
     plots.save_figure(plots.plot_incremental_r2(incremental), "explain_incremental_r2")
     plots.save_figure(plots.plot_partial_dependence(curves), "explain_partial_dependence")

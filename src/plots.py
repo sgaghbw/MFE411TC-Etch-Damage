@@ -165,12 +165,23 @@ def plot_model_comparison(summary: pd.DataFrame) -> plt.Figure:
     return figure
 
 
-def plot_importance(table: pd.DataFrame, value_column: str, label_column: str, title: str) -> plt.Figure:
-    """Horizontal bar chart for any importance table."""
+def plot_importance(
+    table: pd.DataFrame,
+    value_column: str,
+    label_column: str,
+    title: str,
+    xlabel: str | None = None,
+) -> plt.Figure:
+    """Horizontal bar chart for any importance table.
+
+    `xlabel` lets the caller give the axis a human-readable unit; without it the
+    raw column name (e.g. `relative_pct`) would be printed, which is meaningless
+    to a reader of the report.
+    """
     ordered = table.sort_values(value_column, ascending=True)
     figure, axis = plt.subplots(figsize=(5.4, max(2.6, 0.28 * len(ordered) + 1.0)))
     axis.barh(ordered[label_column], ordered[value_column], color=PALETTE["purple"], alpha=0.85)
-    axis.set_xlabel(value_column)
+    axis.set_xlabel(xlabel if xlabel else value_column)
     axis.set_title(title)
     figure.tight_layout()
     return figure
