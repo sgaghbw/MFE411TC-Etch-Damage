@@ -82,15 +82,15 @@ But the APC valve is never first. Not in any of the three.
 
 Gas is what we can change. RF and temperature are what we can see.
 
-## Slide 8 — Conclusion (4:00 – 4:40)
+## Slide 8 — Conclusion (4:00 – 4:45)
 
 Inside one machine, we can explain about one third of the change. And the CF4 share is the best setting to adjust.
 
 What we cannot say: we cannot use this model on a new machine. And we cannot say it is cause and effect, because we only watched the process.
 
-My advice is two steps. First, change the gas ratio on the three negative machines, one at a time. Second, use the model per machine as a monitor.
+So what would I do? On ANMORB00, ANMORD00 and ANMORA00, raise the CF4 share. Do one machine at a time. Do not touch ANMOR900, because its slope is positive.
 
-Before any change, we need a small test.
+Use the model per machine as a monitor. And before any real change, run a small test.
 
 All results are averages, and the data stayed in the lab. Thank you.
 

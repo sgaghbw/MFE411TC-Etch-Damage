@@ -519,12 +519,13 @@ def slide_interpretation(prs: Presentation) -> None:
         ),
         (
             8.9,
-            "Recommended next steps",
+            "What to do next",
             ACCENT,
             [
-                "Short term: raise the CF4 share on the negative-effect tools, one at a time",
-                "Medium term: per-tool monitoring against each tool's own baseline",
-                "Then: a confirmatory experiment to test the effect causally",
+                "Raise the CF4 share on ANMORB00, ANMORD00 and ANMORA00, one tool at a time",
+                "Leave ANMOR900 alone: its slope is positive, so the same change would hurt",
+                "Deploy per tool as a monitor, not as a recipe predictor",
+                "Test any change with a small trial first",
             ],
         ),
     ]
@@ -543,9 +544,9 @@ def slide_interpretation(prs: Presentation) -> None:
         rule.fill.fore_color.rgb = colour
         rule.line.fill.background()
 
-        add_bullets(slide, [(text, 0) for text in bullets], left, 2.1, 3.85, 3.9, size=16)
+        add_bullets(slide, [(text, 0) for text in bullets], left, 2.1, 3.85, 3.9, size=14)
 
-    verdict = slide.shapes.add_textbox(Inches(0.6), Inches(5.25), Inches(12.1), Inches(0.7))
+    verdict = slide.shapes.add_textbox(Inches(0.6), Inches(5.4), Inches(12.1), Inches(0.7))
     paragraph = verdict.text_frame.paragraphs[0]
     paragraph.text = (
         "Bottom line: deploy it as a per-tool monitoring instrument, not as a universal recipe predictor."

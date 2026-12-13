@@ -145,7 +145,7 @@
 
 ---
 
-## 第 8 页 · 结论（4:00 – 4:40）
+## 第 8 页 · 结论（4:00 – 4:45）
 
 **EN** Inside one machine, we can explain about one third of the change. And the CF4 share is the best setting to adjust.
 
@@ -155,13 +155,13 @@
 
 **中** 不能说的是：这个模型不能直接用到新机台；也不能说是因果关系，因为我们只是观察，没动过任何东西。
 
-**EN** My advice is two steps. First, change the gas ratio on the three negative machines, one at a time. Second, use the model per machine as a monitor.
+**EN** So what would I do? On ANMORB00, ANMORD00 and ANMORA00, raise the CF4 share. Do one machine at a time. Do not touch ANMOR900, because its slope is positive.
 
-**中** 建议分两步。第一，在那三台负效应的机台上调气体配比，一次只动一台。第二，把模型按机台分别使用，当监测工具。
+**中** 那我会怎么做？先在 ANMORB00、ANMORD00、ANMORA00 三台上把 CF4 份额调高，一次只动一台。ANMOR900 先不要碰，因为它的斜率是正的。
 
-**EN** Before any change, we need a small test.
+**EN** Use the model per machine as a monitor. And before any real change, run a small test.
 
-**中** 真正改之前，先做一次小试验。
+**中** 模型按机台分开用，当监测工具。真正改产线之前，先做一次小试验。
 
 **EN** All results are averages, and the data stayed in the lab. Thank you.
 

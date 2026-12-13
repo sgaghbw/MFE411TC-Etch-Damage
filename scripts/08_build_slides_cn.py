@@ -474,12 +474,13 @@ def slide_interpretation(prs):
         ),
         (
             8.9,
-            "建议下一步",
+            "建议这样处理",
             ACCENT,
             [
-                "短期：在负效应机台上提高 CF4 份额，一次一台",
-                "中期：按每台机自身基线做分机台监测",
-                "然后：做一次验证性实验，对效应做因果检验",
+                "在 B / D / A 三台机上提高 CF4 份额，一次只动一台，跑一批做对比",
+                "先不要动 ANMOR900：它的斜率是正的，同样调整会让结果变差",
+                "把模型按机台部署成监测工具，而不是配方预测器",
+                "任何产线变更之前，先做一次验证性试验",
             ],
         ),
     ]
@@ -496,7 +497,6 @@ def slide_interpretation(prs):
         rule.line.fill.background()
 
         bullets(slide, [(text, 0) for text in items], left, 2.1, 3.85, 3.4, size=15)
-
     verdict = slide.shapes.add_textbox(Inches(0.6), Inches(5.3), Inches(12.1), Inches(0.7))
     verdict.text_frame.word_align = None
     paragraph = verdict.text_frame.paragraphs[0]
