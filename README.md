@@ -28,10 +28,14 @@ hold when the model is applied to a machine it has never seen?
    each tool's mean level, the sensor set explains 32.9% of the remaining
    variance (gradient boosting) and 28.2% (ridge). Per-tool R^2 ranges from 0.626
    (`ANMORB00`) to -0.169 (`ANMORE00`, whose gas recipe never changes).
-5. **`APC_POS` is not the dominant factor.** The scenario background names the
-   APC valve opening as the preliminary suspect, but it ranks sixth in held-out
-   permutation importance (7.9%) behind RF source/bias, bottom temperature,
-   gas residence time and backside flow.
+5. **`APC_POS` is not the dominant factor, under any of the three attribution
+   methods.** The scenario background names the APC valve opening as the
+   preliminary suspect. It ranks third by SHAP (12.2%), sixth by held-out
+   permutation importance (7.9%) and third by incremental R^2 gain (+0.033);
+   it is never first. The three methods do disagree on the leader (backside
+   flow 18.0% by SHAP, RF source 25.0% by permutation, gas recipe +0.205 by
+   incremental R^2), and that disagreement is reported as evidence of mediation
+   rather than resolved into one ranking.
 
 ## Dataset
 
@@ -66,7 +70,7 @@ src/
   models_tool.py            tool fixed effects with tool x gas interactions
   protocols.py              within-tool and partially pooled splitters
   evaluate.py               metrics, out-of-fold predictions, bootstrap CIs
-  explain.py                grouped permutation importance, incremental R^2
+  explain.py                SHAP, grouped permutation importance, incremental R^2
   plots.py                  consistent figure generation
 scripts/
   01_audit.py               step 1 - data audit
@@ -140,11 +144,19 @@ negative-binomial GLM is included because the outcome is a count whose variance
 is roughly 100 times its mean, so Gaussian and Poisson error structures are
 misspecified.
 
-**Attribution.** Two independent lines of evidence are reported: held-out grouped
-permutation importance (a whole sensor family is shuffled, never a single
-duplicate statistic) and incremental cross-validated R^2 as blocks of sensors are
-added to a linear model. Where they disagree, the disagreement is discussed
-rather than resolved by preference.
+**Attribution.** Three attribution methods are reported side by side because
+each answers a different question:
+
+| Method | Question it answers | Where it is computed |
+|---|---|---|
+| SHAP (`shap.TreeExplainer`) | how is the fitted prediction allocated across features? | model fitted on all runs, 800-row stratified subsample |
+| Grouped permutation importance | how much does held-out error rise when a family is destroyed? | test fold of every within-tool split |
+| Incremental cross-validated R^2 | how much variance does a sensor block add? | same folds, tool-centred target |
+
+The methods treat correlated features differently: an upstream variable keeps a
+share of the prediction under SHAP but looks unimportant under permutation if its
+signal is duplicated downstream. Where they disagree, the disagreement is
+reported as a finding rather than resolved by preference.
 
 **Design decisions that are tested, not assumed.** Perfect collinearity in the
 gas flows is removed by a ratio feature; near-duplicate sensor statistics are
